@@ -1,0 +1,110 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<!-- Nội dung homepage khác (tùy chỉnh thêm nếu cần data từ PostgreSQL) -->
+<div class="text-center mt-5">
+    <h1 class="display-4">Chào mừng đến với Plant</h1>
+</div>
+
+<!-- Carousel Wallpaper: Hiện đại, full-width, auto slide 5s, controls mờ, indicators tròn, hỗ trợ drag/swipe -->
+<div id="plantCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000" data-bs-touch="true">
+    <!-- Indicators: Nút tròn bên dưới, active highlight xanh lá -->
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#plantCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+        <button type="button" data-bs-target="#plantCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+        <button type="button" data-bs-target="#plantCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        <button type="button" data-bs-target="#plantCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+    </div>
+
+    <!-- Slides: Wallpaper (thay src bằng folder local nếu cần) -->
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://thumbs.dreamstime.com/b/beautiful-rays-sunlight-green-forest-panoramic-landscape-shining-foliage-clearing-141973629.jpg" class="d-block w-100" alt="Rừng xanh với ánh nắng">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Khám phá rừng xanh</h5>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://i.etsystatic.com/35254723/r/il/c741c5/4529547880/il_fullxfull.4529547880_tpbi.jpg" class="d-block w-100" alt="Rừng nhiệt đới">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Thiên đường nhiệt đới</h5>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://thumbs.dreamstime.com/b/winding-path-lush-green-forest-serene-winding-path-lush-green-forest-under-soft-natural-light-evoking-peace-350898785.jpg" class="d-block w-100" alt="Đường mòn rừng xanh">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Hành trình qua rừng</h5>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://thumbs.dreamstime.com/b/vibrant-sunrise-over-rolling-green-tea-plantation-hills-348508340.jpg" class="d-block w-100" alt="Đồi chè lúc bình minh">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Sắc xanh đồi chè</h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls: Nút mũi tên trái/phải mờ (opacity 0.5, hover 1.0) -->
+    <button class="carousel-control-prev control-mute" type="button" data-bs-target="#plantCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon fs-1" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next control-mute" type="button" data-bs-target="#plantCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon fs-1" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+
+<style>
+    /* Làm cho carousel có kích thước cố định theo tỷ lệ của ảnh đầu tiên (khoảng 2.24:1 từ 480x214px), cắt bớt ảnh sau nếu cần */
+    #plantCarousel .carousel-inner {
+        aspect-ratio: 480 / 214; /* Tỷ lệ của ảnh đầu tiên */
+        overflow: hidden;
+    }
+
+    #plantCarousel .carousel-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Cắt bớt để vừa khung, giữ tỷ lệ */
+        object-position: center; /* Căn giữa */
+    }
+
+    /* Tùy chỉnh controls mờ */
+    .control-mute {
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+    }
+
+    .control-mute:hover {
+        opacity: 1;
+    }
+
+    /* Indicators highlight xanh lá */
+    .carousel-indicators [data-bs-target] {
+        background-color: #6c757d; /* Màu xám mặc định */
+    }
+
+    .carousel-indicators .active {
+        background-color: #28a745; /* Xanh lá */
+    }
+
+    /* Làm giao diện chuyên nghiệp hơn: thêm shadow nhẹ cho carousel */
+    #plantCarousel {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    /* Caption style chuyên nghiệp */
+    .carousel-caption h5 {
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        font-family: 'Arial', sans-serif; /* Hoặc font chuyên nghiệp khác */
+    }
+</style>
+
+@section Scripts {
+    <!-- JS tùy chỉnh nếu cần (Bootstrap carousel tự hỗ trợ drag/swipe, không cần thêm) -->
+}

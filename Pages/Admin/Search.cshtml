@@ -1,0 +1,207 @@
+@page
+@model Tree.Pages.Admin.SearchModel
+@{
+    // Lấy role từ session
+    var role = HttpContext.Session.GetString("Role") ?? "enduser";
+    ViewData["Title"] = "Tìm kiếm cây trồng";
+    Layout = role == "admin" ? "_AdminLayout" : "_Layout";
+    var isLoggedIn = User.Identity?.IsAuthenticated ?? false;
+}
+<link rel="stylesheet" href="~/css/search.css" />
+
+<form method="get" class="filter-form mb-4">
+    <input type="hidden" name="CurrentPage" value="@Model.CurrentPage" />
+
+    <div class="filter-bar position-relative d-flex flex-wrap gap-2 align-items-center justify-content-between">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            @foreach ((string, string, IEnumerable<(int, string Name)>, List<int>) group in new[] {
+                ("Loại cây", "CategoryIds", Model.Categories.Select(c => (c.Categoryid, c.Name)), Model.CategoryIds),
+                ("Khí hậu", "ClimateIds", Model.Climates.Select(c => (c.Climateid, c.Name)), Model.ClimateIds),
+                ("Loại đất", "SoilTypeIds", Model.Soiltypes.Select(s => (s.Soiltypeid, s.Name)), Model.SoilTypeIds),
+                ("Mùa gieo trồng", "SeasonCultivateIds", Model.Seasons.Select(s => (s.Seasonid, s.Name)), Model.SeasonCultivateIds),
+                ("Mùa thu hoạch", "SeasonHarvestIds", Model.Seasons.Select(s => (s.Seasonid, s.Name)), Model.SeasonHarvestIds),
+                ("Sinh trưởng", "GrowthCharacteristicIds", Model.Growths.Select(g => (g.Growthcharacteristicid, g.Name)), Model.GrowthCharacteristicIds),
+                ("Sâu bệnh", "PestIds", Model.Pests.Select(p => (p.Pestid, p.Name)), Model.PestIds),
+                ("Phân bón", "FertilizerIds", Model.Fertilizers.Select(f => (f.Fertilizerid, f.Name)), Model.FertilizerIds),
+                ("Công dụng", "UsageIds", Model.Usages.Select(u => (u.Usageid, u.Name)), Model.UsageIds)
+            })
+            {
+                <div class="dropdown position-relative">
+                    <button class="btn btn-sm btn-outline-dark rounded-pill dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                        @group.Item1
+                    </button>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-scroll p-2" style="max-height:384px; overflow-y:auto;">
+                            @foreach ((int, string Name) item in group.Item3)
+                            {
+                                <label class="dropdown-item @(group.Item4.Contains(item.Item1) ? "active" : "")">
+                                    <input type="checkbox" name="@group.Item2" value="@item.Item1" hidden />
+                                    @item.Name
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <button type="submit" class="btn btn-sm btn-success rounded-pill">Lọc</button>
+            <a href="/Admin/Search" class="btn btn-sm btn-outline-secondary rounded-pill">Xóa lọc</a>
+        </div>
+
+        <div>
+            @if (isLoggedIn)
+            {
+                <a href="@Url.Action("Plants", "Export", new {
+                    q = Model.Q,
+                    CategoryIds = Model.CategoryIds,
+                    ClimateIds = Model.ClimateIds,
+                    SoilTypeIds = Model.SoilTypeIds,
+                    SeasonCultivateIds = Model.SeasonCultivateIds,
+                    SeasonHarvestIds = Model.SeasonHarvestIds,
+                    GrowthCharacteristicIds = Model.GrowthCharacteristicIds,
+                    PestIds = Model.PestIds,
+                    FertilizerIds = Model.FertilizerIds,
+                    UsageIds = Model.UsageIds
+                })" id="exportExcelBtnLoggedIn" class="btn btn-sm btn-outline-success rounded-pill">
+                    <i class="fas fa-file-excel me-1"></i> Xuất Excel
+                </a>
+            }
+            else
+            {
+                <button type="button" id="exportExcelBtn" class="btn btn-sm btn-outline-success rounded-pill">
+                    <i class="fas fa-file-excel me-1"></i> Xuất Excel
+                </button>
+            }
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-search me-2 text-success"></i> Kết quả tìm kiếm</h2>
+
+        @if (!Model.Plants.Any())
+        {
+            <div class="alert alert-danger mt-3">Không tìm thấy cây nào phù hợp.</div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-4 g-4">
+                @foreach (var p in Model.Plants)
+                {
+                    <div class="col">
+                        <div class="card plant-card h-100">
+                            <img src="@(p.Plantimages.FirstOrDefault()?.Imageurl ?? "/images/default-plant.jpg")"
+                                 class="card-img-top" />
+                            <div class="card-body">
+                                <h5 class="card-title">@p.Commonname</h5>
+                                <p class="card-text text-muted">@p.Scientificname</p>
+                                <p class="card-text">@p.Description</p>
+                                <a href="@Url.Page("/Admin/Plants/Detail", new { id = p.Plantid })"
+                                   class="btn btn-sm btn-outline-success">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Page("Search", new { currentPage = 1, Q = Model.Q })">«</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Page("Search", new { currentPage = Model.CurrentPage - 1, Q = Model.Q })">‹</a>
+                        </li>
+                    }
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(Model.CurrentPage == i ? "active" : "")">
+                            <a class="page-link" href="@Url.Page("Search", new { currentPage = i, Q = Model.Q })">@i</a>
+                        </li>
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Page("Search", new { currentPage = Model.CurrentPage + 1, Q = Model.Q })">›</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Page("Search", new { currentPage = Model.TotalPages, Q = Model.Q })">»</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 🔹 Nếu chưa đăng nhập
+        document.getElementById("exportExcelBtn")?.addEventListener("click", function () {
+            Swal.fire({
+                icon: "info",
+                title: "Vui lòng đăng nhập",
+                text: "Hãy đăng nhập để sử dụng chức năng này!",
+                confirmButtonText: "Đăng nhập ngay",
+                confirmButtonColor: "#28a745",
+                backdrop: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "/Authentication/Login";
+                }
+            });
+        });
+
+        // 🔹 Nếu đã đăng nhập: export có loading + thông báo thành công sau tải
+        document.getElementById("exportExcelBtnLoggedIn")?.addEventListener("click", function (e) {
+            e.preventDefault(); // Ngăn mở tab mới
+            const url = this.href;
+
+            // Hiện loading
+            Swal.fire({
+                title: "Đang xuất dữ liệu...",
+                text: "Vui lòng chờ trong giây lát.",
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            // Tạo thẻ <a> ẩn để tải file
+            const link = document.createElement("a");
+            link.href = url;
+            link.style.display = "none";
+            document.body.appendChild(link);
+            link.click();
+
+            // Sau 2.5s hiển thị thông báo thành công
+            setTimeout(() => {
+                Swal.close();
+                Swal.fire({
+                    icon: "success",
+                    title: "Xuất dữ liệu thành công!",
+                    text: "File Excel đã được tải xuống.",
+                    showConfirmButton: false,
+                    timer: 2500,
+                    timerProgressBar: true
+                });
+            }, 2500);
+
+            // Xóa thẻ tạm
+            document.body.removeChild(link);
+        });
+
+        // 🔹 Cập nhật trạng thái active cho filter (ngay khi click)
+        document.querySelectorAll(".dropdown-item").forEach(item => {
+            item.addEventListener("click", function () {
+                this.classList.toggle("active");
+            });
+        });
+    </script>
+}

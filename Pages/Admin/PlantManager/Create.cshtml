@@ -1,0 +1,273 @@
+@page
+@model Tree.Pages.Admin.PlantManager.CreateModel
+@{
+    ViewData["Title"] = "Thêm cây trồng";
+    Layout = "_AdminLayout";
+}
+<link rel="stylesheet" href="~/css/plants-edit.css" />
+<script src="~/js/tag-selector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+
+<h2 class="mb-4 text-success"><i class="fas fa-edit me-2"></i> Thêm cây trồng mới</h2>
+
+<form method="post" class="plant-edit-form" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Plant.Plantid" />
+    <input type="hidden" name="ImageIdOrder" id="ImageIdOrderInput" />
+    <div id="deleted-images-container"></div>
+
+    <div class="row g-4 align-items-start">
+        <!-- Cột trái -->
+        <div class="col-md-8">
+            <label class="form-label fw-bold">Tên thường gọi</label>
+            <input asp-for="Plant.Commonname" class="form-control mb-3" />
+
+            <label class="form-label fw-bold">Tên khoa học</label>
+            <input asp-for="Plant.Scientificname" class="form-control mb-3" />
+
+            <label class="form-label fw-bold">Loại cây</label>
+            <select asp-for="Plant.Categoryid" class="form-select mb-3">
+                <option value="">-- Chọn loại cây --</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Categoryid" selected="@(Model.Plant.Categoryid == c.Categoryid)">
+                        @c.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- Cột phải -->
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Ảnh cây</label>
+            <div id="image-gallery" class="d-flex flex-wrap gap-2">
+                @foreach (var img in Model.Plant.Plantimages)
+                {
+                    <div class="image-box position-relative">
+                        <img src="@img.Imageurl" class="thumbnail" data-id="@img.Imageid"
+                            onclick="openPreview('@img.Imageurl')" />
+                        <button type="button" class="remove-btn" onclick="removeImage('@img.Imageurl')">×</button>
+                    </div>
+                }
+
+                <!-- Ô upload -->
+                <div class="image-box upload-trigger bg-secondary text-white d-flex align-items-center justify-content-center"
+                    onclick="document.getElementById('ImageUpload').click()" ondragover="event.preventDefault()"
+                    ondrop="handleDrop(event)">
+                    <span class="fs-4">+</span>
+                </div>
+            </div>
+
+            <!-- Input file đặt ngoài gallery -->
+            <input type="file" id="ImageUpload" name="ImageUpload" multiple accept="image/*"
+                onchange="previewImage(event)" hidden />
+
+            <span asp-validation-for="ImageUpload" class="text-danger"></span>
+        </div>
+    </div>
+
+    <!-- Mô tả -->
+    <div class="col-md-12 mt-4">
+        <label class="form-label fw-bold">Mô tả</label>
+        <textarea asp-for="Plant.Description" class="form-control" rows="4"></textarea>
+    </div>
+
+    <!-- Các mục chọn dạng tag -->
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+    Id = "climate",
+        Label = "Khí hậu phù hợp",
+        InputName = "SelectedClimateIds",
+        Items = Model.Climates.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedClimateIds,
+        ValueField = "Climateid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "soil",
+        Label = "Loại đất phù hợp",
+        InputName = "SelectedSoilIds",
+        Items = Model.Soils.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedSoilIds,
+        ValueField = "Soiltypeid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "cultivation",
+        Label = "Mùa gieo trồng",
+        InputName = "SelectedCultivationSeasonIds",
+        Items = Model.Seasons.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedCultivationSeasonIds,
+        ValueField = "Seasonid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "harvest",
+        Label = "Mùa thu hoạch",
+        InputName = "SelectedHarvestSeasonIds",
+        Items = Model.Seasons.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedHarvestSeasonIds,
+        ValueField = "Seasonid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "pest",
+        Label = "Sâu hại thường gặp",
+        InputName = "SelectedPestIds",
+        Items = Model.Pests.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedPestIds,
+        ValueField = "Pestid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "disease",
+        Label = "Bệnh hại thường gặp",
+        InputName = "SelectedDiseaseIds",
+        Items = Model.Diseases.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedDiseaseIds,
+        ValueField = "Diseaseid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "fertilizer",
+        Label = "Phân bón phù hợp",
+        InputName = "SelectedFertilizerIds",
+        Items = Model.Fertilizers.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedFertilizerIds,
+        ValueField = "Fertilizerid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "usage",
+        Label = "Công dụng",
+        InputName = "SelectedUsageIds",
+        Items = Model.Usages.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedUsageIds,
+        ValueField = "Usageid",
+        TextField = "Name"
+        })
+
+    @await Html.PartialAsync("TagSelector", new Tree.Pages.Shared.TagSelectorModel {
+        Id = "growth",
+        Label = "Đặc tính sinh trưởng",
+        InputName = "SelectedGrowthIds",
+        Items = Model.Growths.Cast<object>().ToList(),
+        SelectedIds = Model.SelectedGrowthIds,
+        ValueField = "Growthcharacteristicid",
+        TextField = "Name"
+        })
+
+    <div class="form-label text-success fw-semibold fs-6 mb-2">Cách chữa sâu hại</div>
+    @foreach (var pest in Model.Pests)
+    {
+        var isVisible = Model.SelectedPestIds.Contains(pest.Pestid);
+        <div class="treatment-wrapper mb-3 position-relative" data-pest-id="@pest.Pestid"
+            style="display:@(isVisible ? "block" : "none")">
+            <!-- Nút toggle -->
+            <button type="button" class="treatment-toggle btn btn-sm btn-outline-success d-inline-block text-start"
+                onclick="toggleTreatmentDropdown('pest-treatment-group-@pest.Pestid')">
+                <i class="fas fa-bug me-2"></i> @pest.Name
+            </button>
+
+            <!-- Tag hiển thị các cách chữa đã chọn -->
+            <div class="selected-treatment-tags mt-2 mb-2" id="pest-treatment-tags-@pest.Pestid">
+                @if (Model.SelectedTreatmentsByPestId.TryGetValue(pest.Pestid, out var selectedTreatments))
+                {
+                    foreach (var treatmentId in selectedTreatments)
+                    {
+                        var treatment = Model.Treatments.FirstOrDefault(t => t.Treatmentid == treatmentId);
+                        if (treatment != null)
+                        {
+                            <span class="badge bg-success text-white me-2 mb-2"
+                                id="pest-treatment-tag-@pest.Pestid-@treatment.Treatmentid">
+                                @treatment.Description
+                                <button type="button" class="btn-close btn-close-white btn-sm ms-1"
+                                    onclick="removeTreatmentTag('pest', @pest.Pestid, '@treatment.Treatmentid')"></button>
+                            </span>
+                        }
+                    }
+                }
+            </div>
+
+            <!-- Danh sách cách chữa -->
+            <div id="pest-treatment-group-@pest.Pestid" class="treatment-group-pest mt-2" data-pest-id="@pest.Pestid">
+                @foreach (var treatment in Model.Treatments)
+                {
+                    var isChecked = Model.SelectedTreatmentsByPestId.TryGetValue(pest.Pestid, out var list) &&
+                    list.Contains(treatment.Treatmentid);
+                    <label class="form-check d-block">
+                        <input type="checkbox" class="form-check-input" name="SelectedTreatmentsByPestId[@pest.Pestid]"
+                            value="@treatment.Treatmentid" data-label="@treatment.Description"
+                            checked="@(isChecked ? "checked" : null)"
+                            onchange="updateTreatmentTags('pest', @pest.Pestid, '@treatment.Description', this)" />
+                        @treatment.Description
+                    </label>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="form-label text-success fw-semibold fs-6 mb-2">Cách chữa bệnh hại</div>
+    @foreach (var disease in Model.Diseases)
+    {
+        var isVisible = Model.SelectedDiseaseIds.Contains(disease.Diseaseid);
+        <div class="treatment-wrapper mb-3 position-relative" data-disease-id="@disease.Diseaseid"
+            style="display:@(isVisible ? "block" : "none")">
+            <!-- Nút toggle -->
+            <button type="button" class="treatment-toggle btn btn-sm btn-outline-success d-inline-block text-start"
+                onclick="toggleTreatmentDropdown('disease-treatment-group-@disease.Diseaseid')">
+                <i class="fas fa-virus me-2"></i> @disease.Name
+            </button>
+
+            <!-- Tag hiển thị các cách chữa đã chọn -->
+            <div class="selected-treatment-tags mt-2 mb-2" id="disease-treatment-tags-@disease.Diseaseid">
+                @if (Model.SelectedTreatmentsByDiseaseId.TryGetValue(disease.Diseaseid, out var selectedTreatments))
+                {
+                    foreach (var treatmentId in selectedTreatments)
+                    {
+                        var treatment = Model.Treatments.FirstOrDefault(t => t.Treatmentid == treatmentId);
+                        if (treatment != null)
+                        {
+                            <span class="badge bg-success text-white me-2 mb-2"
+                                id="disease-treatment-tag-@disease.Diseaseid-@treatment.Treatmentid">
+                                @treatment.Description
+                                <button type="button" class="btn-close btn-close-white btn-sm ms-1"
+                                    onclick="removeTreatmentTag('disease', @disease.Diseaseid, '@treatment.Treatmentid')"></button>
+                            </span>
+                        }
+                    }
+                }
+            </div>
+
+            <!-- Danh sách cách chữa -->
+            <div id="disease-treatment-group-@disease.Diseaseid" class="treatment-group-disease mt-2"
+                data-disease-id="@disease.Diseaseid">
+                @foreach (var treatment in Model.Treatments)
+                {
+                    var isChecked = Model.SelectedTreatmentsByDiseaseId.TryGetValue(disease.Diseaseid, out var list) &&
+                    list.Contains(treatment.Treatmentid);
+                    <label class="form-check d-block">
+                        <input type="checkbox" class="form-check-input" name="SelectedTreatmentsByDiseaseId[@disease.Diseaseid]"
+                            value="@treatment.Treatmentid" data-label="@treatment.Description"
+                            checked="@(isChecked ? "checked" : null)"
+                            onchange="updateTreatmentTags('disease', @disease.Diseaseid, '@treatment.Description', this)" />
+                        @treatment.Description
+                    </label>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Nút hành động -->
+    <div class="col-12 mt-4 text-center">
+        <button type="submit" class="btn btn-success rounded-pill px-4">
+            <i class="fas fa-plus me-1"></i> Tạo mới
+        </button>
+        <a href="/Admin/PlantManager" class="btn btn-outline-secondary rounded-pill ms-2">Quay lại</a>
+    </div>
+</form>

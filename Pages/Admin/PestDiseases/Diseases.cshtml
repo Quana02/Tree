@@ -1,0 +1,132 @@
+@page
+@model Tree.Pages.Admin.DiseasesModel
+@{
+    ViewData["Title"] = "Danh sách bệnh hại";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4"><i class="fas fa-virus me-2 text-danger"></i> Quản lý bệnh hại</h2>
+
+<!-- Form thêm/sửa -->
+<form method="post" class="mb-4" id="diseaseForm">
+    <input type="hidden" asp-for="NewDisease.Diseaseid" />
+    <div class="row g-2 align-items-start">
+        <div class="col-md-6">
+            <input type="text" asp-for="NewDisease.Name" class="form-control" placeholder="Tên bệnh hại" />
+            <div class="invalid-feedback">Vui lòng nhập tên bệnh hại.</div>
+        </div>
+        <div class="col-md-4">
+            <input type="text" asp-for="NewDisease.Description" class="form-control" placeholder="Mô tả" />
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-danger w-100 text-white" onclick="confirmAction()">
+                <i class="fas fa-save"></i> @(Model.NewDisease.Diseaseid == 0 ? "Thêm" : "Cập nhật")
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- Danh sách -->
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Tên</th>
+            <th>Mô tả</th>
+            <th class="text-center">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Diseases)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-2"
+                            onclick="toggleEdit(@item.Diseaseid)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@item.Diseaseid"
+                          class="d-inline" id="deleteForm-@item.Diseaseid">
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="confirmDelete(@item.Diseaseid)">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr id="editRow-@item.Diseaseid" style="display:none;">
+                <td colspan="3">
+                    <form method="post" asp-page-handler="Update">
+                        <input type="hidden" name="DiseaseId" value="@item.Diseaseid" />
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <input type="text" name="Name" value="@item.Name" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="Description" value="@item.Description" class="form-control" />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-danger w-100 text-white"
+                                        onclick="confirmUpdate(@item.Diseaseid)">
+                                    <i class="fas fa-check"></i> Lưu
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Toast thông báo -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+        <div id="successToast" class="toast align-items-center text-bg-success border-0 shadow-lg fade" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fs-6">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+        <div id="errorToast" class="toast align-items-center text-bg-danger border-0 shadow-lg fade" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fs-6">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal xác nhận -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-question-circle me-2"></i> Xác nhận</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" class="fs-5 mb-0 text-dark"></p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Không</button>
+                <button type="button" class="btn btn-danger text-white" id="confirmYesBtn">Có</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/diseases.js"></script>
+}

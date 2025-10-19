@@ -1,0 +1,78 @@
+@page
+@model Tree.Pages.Admin.Report.PlantsModel
+@{
+    ViewData["Title"] = "Báo cáo cây trồng";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4"><i class="fas fa-seedling me-2 text-success"></i> Báo cáo theo cây trồng</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <input type="date" name="FromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="ToDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">
+            <i class="fas fa-filter"></i> Lọc
+        </button>
+    </div>
+    <div class="col-md-2">
+        <button type="button" class="btn btn-outline-success w-100" onclick="exportCSV()">
+            <i class="fas fa-file-export"></i> Xuất CSV
+        </button>
+    </div>
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Cây trồng</th>
+            <th>Tên khoa học</th>
+            <th>Sâu bệnh</th>
+            <th>Bệnh hại</th>
+            <th>Phân bón</th>
+            <th>Mùa gieo</th>
+            <th>Mùa thu hoạch</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.ReportItems)
+        {
+            <tr>
+                <td>@item.PlantName</td>
+                <td>@item.ScientificName</td>
+                <td>@item.PestCount</td>
+                <td>@item.DiseaseCount</td>
+                <td>@item.FertilizerCount</td>
+                <td>@item.CultivationSeasons</td>
+                <td>@item.HarvestSeasons</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        function exportCSV() {
+            const rows = [
+                ["Cây trồng", "Tên khoa học", "Sâu bệnh", "Bệnh hại", "Phân bón", "Mùa gieo", "Mùa thu hoạch"],
+                @foreach (var item in Model.ReportItems)
+                {
+                    <text>
+                    ["@item.PlantName", "@item.ScientificName", "@item.PestCount", "@item.DiseaseCount", "@item.FertilizerCount", "@item.CultivationSeasons", "@item.HarvestSeasons"],
+                    </text>
+                }
+            ];
+            let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+            const link = document.createElement("a");
+            link.setAttribute("href", encodeURI(csvContent));
+            link.setAttribute("download", "baocao_caytrong.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+}

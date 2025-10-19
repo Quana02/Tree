@@ -1,0 +1,111 @@
+/* Filter form */
+.filter-form {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #495057;
+}
+.form-control {
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+}
+.btn {
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.btn-primary { background-color: #0d6efd; border-color: #0d6efd; }
+.btn-secondary { background-color: #6c757d; border-color: #6c757d; }
+.btn-danger { background-color: #dc3545; border-color: #dc3545; }
+.btn-success { background-color: #198754; border-color: #198754; }
+
+/* Dropdown loại cây */
+.category-dropdown-wrapper {
+    position: relative;
+}
+.category-toggle {
+    width: 100%;
+    min-width: 160px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 6px;
+}
+.category-dropdown {
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    position: absolute;
+    z-index: 1000;
+    background: white;
+}
+.category-dropdown.show {
+    display: block;
+}
+.category-item {
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+}
+.category-item:hover {
+    background-color: #e9ecef;
+}
+.category-item.selected {
+    background-color: #0d6efd;
+    color: white;
+}
+
+/* Chart cards */
+.chart-card {
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+.chart-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    transform: translateY(-4px);
+}
+.card-header {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.card-body {
+    padding: 1.5rem;
+}
+canvas {
+    height: 300px !important;
+    width: 100% !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .filter-form {
+        padding: 1rem;
+    }
+    .row.g-3 > .col-auto {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .mt-4 {
+        margin-top: 0 !important;
+    }
+    canvas {
+        height: 250px !important;
+    }
+}

@@ -1,0 +1,95 @@
+@page
+@model Tree.Pages.Admin.Report.OverviewModel
+@{
+    ViewData["Title"] = "Báo cáo tổng quan";
+    Layout = "_AdminLayout";
+}
+<link rel="stylesheet" href="~/css/overview-report.css" />
+
+<h2 class="mb-4 text-info fw-bold"><i class="fas fa-chart-line me-2"></i> Báo cáo tổng quan</h2>
+
+<form method="get" class="filter-form mb-4">
+    <div class="row align-items-end g-3">
+        <div class="col-auto">
+            <label class="form-label">Từ ngày:</label>
+            <input type="date" name="FromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Đến ngày:</label>
+            <input type="date" name="ToDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Loại cây:</label>
+            <div class="dropdown category-dropdown-wrapper">
+                <button type="button" class="btn btn-outline-secondary category-toggle">
+                    Chọn loại cây <i class="fas fa-chevron-down ms-2"></i>
+                </button>
+                <div class="dropdown-menu category-dropdown p-2">
+                    @foreach (var cat in Model.AllCategories)
+                    {
+                        var isSelected = Model.SelectedCategories.Contains(cat);
+                        <div class="category-item @(isSelected ? "selected" : "")" data-value="@cat">@cat</div>
+                        <input type="checkbox" name="SelectedCategories" value="@cat" class="d-none" @(isSelected ? "checked" : "") />
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-auto mt-4">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i> Lọc</button>
+        </div>
+        <div class="col-auto mt-4">
+            <a href="/Admin/Report/Overview" class="btn btn-secondary"><i class="fas fa-times me-1"></i> Xóa lọc</a>
+        </div>
+        @{
+            var routeValues = new Dictionary<string, string>
+            {
+                ["FromDate"] = Model.FromDate?.ToString("yyyy-MM-dd"),
+                ["ToDate"] = Model.ToDate?.ToString("yyyy-MM-dd")
+            };
+            for (int i = 0; i < Model.SelectedCategories.Count; i++)
+            {
+                routeValues[$"SelectedCategories[{i}]"] = Model.SelectedCategories[i];
+            }
+        }
+        <div class="col-auto mt-4">
+            <a asp-page-handler="ExportPdf" asp-all-route-data="routeValues" class="btn btn-danger"><i class="fas fa-file-pdf me-1"></i> PDF</a>
+        </div>
+        <div class="col-auto mt-4">
+            <a asp-page-handler="ExportExcel" asp-all-route-data="routeValues" class="btn btn-success"><i class="fas fa-file-excel me-1"></i> Excel</a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card chart-card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i> Cây theo tháng</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card chart-card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i> Tỷ lệ loại cây</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        window.monthLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels));
+        window.monthValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthValues));
+        window.categoryLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryLabels));
+        window.categoryValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryValues));
+    </script>
+    <script src="~/js/overview-report.js"></script>
+}

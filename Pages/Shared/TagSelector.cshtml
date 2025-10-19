@@ -1,0 +1,54 @@
+@model Tree.Pages.Shared.TagSelectorModel
+
+<div class="mt-4">
+    <label class="form-label fw-bold">@Model.Label</label>
+    <div id="@Model.Id-tags" class="d-flex flex-wrap gap-2 mb-2">
+        @if (Model?.Items != null)
+        {
+            foreach (var item in Model.Items)
+            {
+                var valueProp = item?.GetType().GetProperty(Model?.ValueField ?? "");
+                var nameProp = item?.GetType().GetProperty(Model?.TextField ?? "");
+
+                var value = valueProp?.GetValue(item);
+                var name = nameProp?.GetValue(item)?.ToString() ?? "(Không có tên)";
+
+                if (value is int intValue && Model?.SelectedIds?.Contains(intValue) == true)
+                {
+                    <span class="badge bg-success text-white me-2 mb-2" id="@Model.Id-tag-@value">
+                        @name
+                        <button type="button" class="btn-close btn-close-white btn-sm ms-1"
+                            onclick="removeTag('@Model.Id', '@value')"></button>
+                    </span>
+                }
+            }
+        }
+    </div>
+
+    <button type="button" class="btn btn-outline-success btn-sm" onclick="toggleDropdown('@Model.Id-dropdown')">
+        Chọn @Model.Label.ToLower()
+    </button>
+    
+    <div class="dropdown-container position-relative">
+        <div id="@Model.Id-dropdown" class="dropdown-multi mt-2">
+            @if (Model?.Items != null)
+            {
+                foreach (var item in Model.Items)
+                {
+                    var valueProp = item?.GetType().GetProperty(Model?.ValueField ?? "");
+                    var nameProp = item?.GetType().GetProperty(Model?.TextField ?? "");
+
+                    var value = valueProp?.GetValue(item);
+                    var name = nameProp?.GetValue(item)?.ToString() ?? "(Không có tên)";
+                    var isSelected = value is int intValue && Model?.SelectedIds?.Contains(intValue) == true;
+
+                    <label class="form-check d-block">
+                        <input type="checkbox" name="@Model.InputName" value="@value" @(isSelected ? "checked" : "")
+                            onchange="updateTags('@Model.Id', '@value', '@name', this)" />
+                        @name
+                    </label>
+                }
+            }
+        </div>
+    </div>
+</div>

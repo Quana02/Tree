@@ -1,0 +1,220 @@
+/* ==========================================================
+   SEARCH PAGE STYLE — phiên bản màu nhẹ, tự nhiên
+   ========================================================== */
+
+/* ========== Card cây trồng ========== */
+.plant-card {
+    border-radius: 16px;
+    margin: 12px;
+    padding: 0;
+    background: linear-gradient(135deg, #fafaf5 70%, #f4f7f2 100%);
+    border: 1.5px solid #e0e0d5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.18s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.plant-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    border-color: #d4e3d1;
+    background: linear-gradient(135deg, #f3f8f2 85%, #f9faf6 100%);
+}
+
+.plant-card .card-img-top {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    background: #e6ebe3;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: filter 0.3s;
+}
+
+.plant-card:hover .card-img-top {
+    filter: brightness(1.08) contrast(1.05);
+}
+
+.plant-card .card-body {
+    padding: 1rem;
+    font-size: 0.95rem;
+    color: #555;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.plant-card .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #3d5b3d;
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.01em;
+}
+
+.plant-card .card-text.text-muted {
+    font-size: 0.95rem;
+    color: #7a997a;
+    font-style: italic;
+    margin-bottom: 0.4rem;
+}
+
+.plant-card .card-text {
+    font-size: 0.9rem;
+    color: #4f5a4f;
+    margin-bottom: 0.6rem;
+    line-height: 1.5;
+}
+
+.plant-card .btn-outline-success {
+    border-radius: 999px;
+    font-size: 0.9rem;
+    padding: 6px 16px;
+    border: 1.5px solid #bcd6b8;
+    color: #4d8b5f;
+    background: linear-gradient(90deg, #f5f9f4 90%, #edf4ea 100%);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.plant-card .btn-outline-success:hover {
+    background: #4d8b5f;
+    color: #fff;
+    border-color: #4d8b5f;
+}
+
+.plant-card .card-footer {
+    background: transparent;
+    border-top: none;
+}
+
+@media (max-width: 768px) {
+    .plant-card {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+
+/* ========== Dropdown ========== */
+.dropdown-menu {
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e0e0d5;
+    background-color: #ffffff;
+    padding: 8px 0;
+}
+
+.dropdown-item {
+    padding: 7px 14px;
+    border-radius: 6px;
+    transition: background-color 0.16s, color 0.16s;
+    color: #3d5b3d;
+    font-weight: 500;
+    background-color: transparent;
+}
+
+.dropdown-item:hover {
+    background-color: #f3f8f2;
+    color: #2f5c2f;
+}
+
+.dropdown-item.active {
+    background-color: #e4f1e1;
+    color: #2f5c2f;
+}
+
+.dropdown-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cde4ca #f1f8e9;
+}
+.dropdown-scroll::-webkit-scrollbar-thumb {
+    background: #cde4ca;
+    border-radius: 3px;
+}
+
+/* ========== Filter buttons ========== */
+.filter-form .btn-success {
+    background: linear-gradient(90deg, #6db37d 70%, #8cc89b 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-weight: 500;
+    padding: 6px 16px;
+    box-shadow: 0 2px 8px rgba(109, 179, 125, 0.15);
+    transition: background 0.18s, box-shadow 0.18s;
+}
+.filter-form .btn-success:hover {
+    background: #4d8b5f;
+    box-shadow: 0 4px 14px rgba(77, 139, 95, 0.2);
+}
+
+.filter-form .btn-outline-secondary {
+    border: 1.5px solid #d6d6cb;
+    color: #4f5a4f;
+    background: #fafaf5;
+    border-radius: 999px;
+    font-weight: 500;
+    padding: 6px 16px;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.filter-form .btn-outline-secondary:hover {
+    background: #e9e9dc;
+    color: #3d5b3d;
+    border-color: #3d5b3d;
+}
+
+/* Dropdown toggle */
+.dropdown-toggle {
+    background: #fafaf5;
+    color: #3d5b3d;
+    border: 1.5px solid #d6d6cb;
+    border-radius: 999px;
+    font-weight: 500;
+    padding: 6px 14px;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.dropdown-toggle:hover {
+    background: #f1f4ef;
+    border-color: #c0cdbf;
+    color: #2f5c2f;
+}
+
+/* ========== Pagination ========== */
+.pagination {
+    gap: 6px;
+}
+
+.page-item .page-link {
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #3d5b3d;
+    background-color: #fafaf5;
+    border: 1.5px solid #d6d6cb;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.page-item .page-link:hover {
+    background-color: #f1f4ef;
+    color: #2f5c2f;
+    box-shadow: 0 2px 6px rgba(77, 139, 95, 0.1);
+}
+.page-item.active .page-link {
+    background-color: #cde4ca;
+    color: #1b3d1b;
+    border-color: #aac9a5;
+    box-shadow: 0 2px 8px rgba(77, 139, 95, 0.15);
+}
+.page-item:first-child .page-link,
+.page-item:last-child .page-link {
+    padding: 6px 12px;
+    font-weight: bold;
+}

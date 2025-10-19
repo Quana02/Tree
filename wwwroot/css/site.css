@@ -1,0 +1,77 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.navbar-custom {
+  background: linear-gradient(to right, #e0f7fa, #ffffff);
+}
+
+.search-icon-btn {
+  background-color: transparent;
+  border: none;
+  color: #333;
+  font-size: 1.2rem;
+  margin-left: 10px;
+}
+
+.search-icon-btn:hover {
+  color: #007bff;
+}
+
+/* Tăng khoảng cách giữa Search và Login */
+.search-icon-btn {
+  background-color: transparent;
+  border: none;
+  color: #333;
+  font-size: 1.2rem;
+  margin-right: 20px; /* đổi từ margin-left sang margin-right để đẩy xa Login */
+  transition: color 0.3s ease;
+}
+
+.search-icon-btn:hover {
+  color: #007bff;
+}
+
+/* Hover cho nút Login */
+.btn-outline-success {
+  transition: all 0.3s ease;
+}
+
+.btn-outline-success:hover {
+  background-color: #28a745;
+  color: #fff;
+  border-color: #28a745;
+}
+
+/* Hover cho navbar links */
+.navbar-nav .nav-link {
+  transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: #28a745;
+  font-weight: 500;
+}

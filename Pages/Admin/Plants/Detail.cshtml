@@ -1,0 +1,300 @@
+@page "{id:int}"
+@using Tree.Models
+@model Tree.Pages.Admin.Plants.DetailModel
+@{
+    var role = HttpContext.Session.GetString("Role") ?? "enduser";
+    ViewData["Title"] = "Chi tiết cây trồng";
+    Layout = role == "admin" ? "_AdminLayout" : "_Layout";
+}
+<link rel="stylesheet" href="~/css/plant-detail.css" asp-append-version="true" />
+<script src="~/js/plant-detail.js" asp-append-version="true"></script>
+
+<!-- Image & Info Block -->
+<div class="row g-4 align-items-start mb-5">
+    <div class="col-lg-6">
+        <div class="image-frame">
+            @if (Model.Plant?.Plantimages?.Count > 1)
+            {
+                <div id="plantCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @for (int i = 0; i < Model.Plant.Plantimages.Count; i++)
+                        {
+                            var img = Model.Plant.Plantimages.ToList()[i];
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <img src="@img.Imageurl" class="carousel-image" onclick="openModal('@img.Imageurl')"
+                                    alt="Plant Image" />
+                            </div>
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#plantCarousel"
+                        data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#plantCarousel"
+                        data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <img src="@(Model.Plant?.Plantimages?.FirstOrDefault()?.Imageurl ?? "/images/default-plant.jpg")"
+                    class="carousel-image" alt="Plant Image" />
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <h1 class="plant-name">@Model.Plant?.Commonname</h1>
+        <h3 class="plant-scientific">@Model.Plant?.Scientificname</h3>
+        <div class="info-grid mt-3">
+            <div><strong>Loại cây:</strong> @Model.Plant?.Category?.Name</div>
+            <div><strong>Ngày tạo:</strong> @Model.Plant?.Createdat?.ToString("dd/MM/yyyy")</div>
+            <div><strong>Ngày cập nhật:</strong> @Model.Plant?.Updatedat?.ToString("dd/MM/yyyy")</div>
+        </div>
+    </div>
+</div>
+
+<!-- Accordion Section: Biological Features, Description, Pests & Diseases -->
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="accordion" id="plantAccordion">
+            <!-- 1. Biological Features -->
+            <div class="accordion-item section-block">
+                <h2 class="accordion-header" id="headingBio">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseBio" aria-expanded="true" aria-controls="collapseBio">
+                        <i class="fas fa-leaf me-2"></i> Đặc điểm sinh học
+                    </button>
+                </h2>
+                <div id="collapseBio" class="accordion-collapse collapse show" aria-labelledby="headingBio"
+                    data-bs-parent="#plantAccordion">
+                    <div class="accordion-body">
+                        <ul class="info-list">
+                            <li><strong>Khí hậu:</strong> @string.Join(", ", Model.Climates?.Select(c => c.Name) ??
+                                                                Enumerable.Empty<string>())</li>
+                            <li><strong>Loại đất:</strong> @string.Join(", ", Model.Soils?.Select(s => s.Name) ??
+                                                                Enumerable.Empty<string>())</li>
+                            <li><strong>Phân bón:</strong> @string.Join(", ", Model.Fertilizers?.Select(f => f.Name) ??
+                                                                Enumerable.Empty<string>())</li>
+                            <li><strong>Mùa trồng:</strong> @string.Join(", ", Model.CultivationSeasons?.Select(s =>
+                                                                s.Name) ?? Enumerable.Empty<string>())</li>
+                            <li><strong>Mùa thu hoạch:</strong> @string.Join(", ", Model.HarvestSeasons?.Select(s =>
+                                                                s.Name) ?? Enumerable.Empty<string>())</li>
+                            <li><strong>Công dụng:</strong> @string.Join(", ", Model.Usages?.Select(u => u.Name) ??
+                                                                Enumerable.Empty<string>())</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Description -->
+            <div class="accordion-item section-block">
+                <h2 class="accordion-header" id="headingDesc">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseDesc" aria-expanded="false" aria-controls="collapseDesc">
+                        <i class="fas fa-align-left me-2"></i> Mô tả
+                    </button>
+                </h2>
+                <div id="collapseDesc" class="accordion-collapse collapse" aria-labelledby="headingDesc"
+                    data-bs-parent="#plantAccordion">
+                    <div class="accordion-body">@Model.Plant?.Description</div>
+                </div>
+            </div>
+
+            <!-- 3. Pests & Diseases -->
+            <div class="accordion-item section-block">
+                <h2 class="accordion-header" id="headingPD">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapsePD" aria-expanded="false" aria-controls="collapsePD">
+                        <i class="fas fa-bug me-2"></i> Sâu hại & Bệnh hại
+                    </button>
+                </h2>
+                <div id="collapsePD" class="accordion-collapse collapse" aria-labelledby="headingPD"
+                    data-bs-parent="#plantAccordion">
+                    <div class="accordion-body">
+                        @foreach (var pest in Model.Pests ?? Enumerable.Empty<Pest>())
+                        {
+                            <div class="treatment-block mb-3">
+                                <div class="treatment-title">@pest.Name</div>
+                                <ul>
+                                    @foreach (var t in pest.Treatments ?? Enumerable.Empty<Treatment>())
+                                    {
+                                        <li>@t.Description</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                        @foreach (var disease in Model.Diseases ?? Enumerable.Empty<Disease>())
+                        {
+                            <div class="treatment-block mb-3">
+                                <div class="treatment-title">@disease.Name</div>
+                                <ul>
+                                    @foreach (var t in disease.Treatments ?? Enumerable.Empty<Treatment>())
+                                    {
+                                        <li>@t.Description</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rating & Comment Section with Pagination -->
+<div class="rating-section section-block">
+    <h5 class="section-title"><i class="fas fa-star me-2"></i>Đánh giá và Bình luận</h5>
+
+    <div class="average-rating mb-3">
+        Đánh giá trung bình: @Model.AverageRating.ToString("0.0") / 5
+        <div class="star-average-wrapper">
+            <div class="star-bg">★★★★★</div>
+            <div class="star-fg" style="width:@(Model.AverageRating * 20)%">★★★★★</div>
+        </div>
+        <span class="rating-text">(@Model.TotalRatings đánh giá)</span>
+    </div>
+
+    @if (Model.IsLoggedIn)
+    {
+        <form method="post">
+            @if (!Model.HasRated)
+            {
+                <div class="mb-3 star-rating-container d-flex align-items-center gap-2">
+                    <strong>Đánh giá của bạn:</strong>
+                    <div class="star-rating">
+                        <input type="radio" id="star5" name="RatingValue" value="5" /><label for="star5" title="5 sao">★</label>
+                        <input type="radio" id="star4" name="RatingValue" value="4" /><label for="star4" title="4 sao">★</label>
+                        <input type="radio" id="star3" name="RatingValue" value="3" /><label for="star3" title="3 sao">★</label>
+                        <input type="radio" id="star2" name="RatingValue" value="2" /><label for="star2" title="2 sao">★</label>
+                        <input type="radio" id="star1" name="RatingValue" value="1" /><label for="star1" title="1 sao">★</label>
+                    </div>
+                </div>
+            }
+
+            <div class="mb-3 comment-form">
+                <label for="Content" class="form-label">Bình luận:</label>
+                <textarea class="form-control" id="Content" name="Content" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-submit">Gửi</button>
+        </form>
+    }
+    else
+    {
+        <p class="alert alert-info">Vui lòng đăng nhập để đánh giá và bình luận.</p>
+    }
+
+    <!-- Comment List with Pagination -->
+    <div id="commentContainer">
+        @{
+            int commentsPerPage = 5;
+            int totalComments = Model.Comments?.Count ?? 0;
+            int totalPages = (int)Math.Ceiling((double)totalComments / commentsPerPage);
+            int page = int.TryParse(Request.Query["page"], out var p) ? p : 1;
+            page = Math.Max(1, Math.Min(page, totalPages));
+            var pagedComments = Model.Comments?.Skip((page - 1) * commentsPerPage).Take(commentsPerPage) ??
+            Enumerable.Empty<Comment>();
+        }
+
+        @foreach (var comment in pagedComments)
+        {
+            var userRating = ViewData[$"UserRating_{comment.Userid}"] as int?;
+            bool isOwner = Model.IsLoggedIn && User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ==
+            comment.Userid.ToString();
+
+            <div class="comment-item position-relative" id="comment-@comment.Commentid">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="d-flex align-items-center gap-2">
+                        <strong class="comment-author">@(comment.User?.Fullname ?? "Anonymous")</strong>
+                        @if (userRating.HasValue)
+                        {
+                            <span class="user-stars text-warning">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="fa-solid fa-star @(i <= userRating ? "text-warning" : "text-muted")"></i>
+                                }
+                            </span>
+                        }
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="comment-date text-muted small">@comment.Createdat.ToString("dd/MM/yyyy HH:mm")</span>
+
+                        @if (isOwner)
+                        {
+                            <div class="dropdown">
+                                <a href="#" class="text-muted comment-actions" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    <li>
+                                        <a class="dropdown-item edit-comment" data-id="@comment.Commentid" href="#">
+                                            <i class="fa-solid fa-pen-to-square text-primary me-2"></i> Chỉnh sửa
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger delete-comment" data-id="@comment.Commentid"
+                                            href="#">
+                                            <i class="fa-solid fa-trash-can me-2"></i> Xóa
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <p class="comment-content mt-2">@comment.Content</p>
+
+                <!-- Hidden edit form -->
+                <form class="edit-comment-form mt-2 d-none" data-id="@comment.Commentid" method="post">
+                    <textarea class="form-control mb-2" name="UpdatedContent" rows="2">@comment.Content</textarea>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-success">
+                            <i class="fa-solid fa-check me-1"></i> Lưu
+                        </button>
+                        <button type="button" class="btn btn-sm btn-secondary cancel-edit">
+                            <i class="fa-solid fa-xmark me-1"></i> Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        }
+
+        <!-- Pagination Controls -->
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Comment pagination" class="mt-3">
+                <div class="d-flex justify-content-center">
+                    <ul class="pagination">
+                        <li class="page-item @(page == 1 ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(page - 1)">Trước</a>
+                        </li>
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(page == i ? "active" : "")">
+                                <a class="page-link" href="?page=@i">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(page == totalPages ? "disabled" : "")">
+                            <a class="page-link" href="?page=@(page + 1)">Tiếp</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        }
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <img id="modalImage" src="" class="img-fluid rounded shadow" alt="Modal Image" />
+        </div>
+    </div>
+</div>

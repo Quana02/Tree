@@ -1,0 +1,133 @@
+@page
+@model Tree.Pages.Admin.UsagesModel
+@{
+    ViewData["Title"] = "Công dụng";
+    Layout = "_AdminLayout";
+}
+
+<h2 class="mb-4"><i class="fas fa-flask me-2 text-secondary"></i> Quản lý công dụng</h2>
+
+<!-- Form thêm/sửa -->
+<form method="post" class="mb-4" id="usageForm">
+    <input type="hidden" asp-for="NewUsage.Usageid" />
+    <div class="row g-2 align-items-start">
+        <div class="col-md-4">
+            <input type="text" asp-for="NewUsage.Name" class="form-control" placeholder="Tên công dụng" />
+            <div class="invalid-feedback">Vui lòng nhập tên công dụng.</div>
+        </div>
+        <div class="col-md-6">
+            <input type="text" asp-for="NewUsage.Description" class="form-control" placeholder="Mô tả" />
+            <div class="invalid-feedback">Vui lòng nhập mô tả.</div>
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-secondary w-100 text-white" onclick="confirmAction()">
+                <i class="fas fa-save"></i> @(Model.NewUsage.Usageid == 0 ? "Thêm" : "Cập nhật")
+            </button>
+        </div>
+    </div>
+</form>
+
+<!-- Danh sách -->
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Tên</th>
+            <th>Mô tả</th>
+            <th class="text-center">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Usages)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-2"
+                            onclick="toggleEdit(@item.Usageid)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@item.Usageid"
+                          class="d-inline" id="deleteForm-@item.Usageid">
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="confirmDelete(@item.Usageid)">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            <tr id="editRow-@item.Usageid" style="display:none;">
+                <td colspan="3">
+                    <form method="post" asp-page-handler="Update">
+                        <input type="hidden" name="UsageID" value="@item.Usageid" />
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <input type="text" name="Name" value="@item.Name" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="Description" value="@item.Description" class="form-control" />
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-secondary w-100 text-white"
+                                        onclick="confirmUpdate(@item.Usageid)">
+                                    <i class="fas fa-check"></i> Lưu
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Toast thông báo -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+        <div id="successToast" class="toast align-items-center text-bg-success border-0 shadow-lg fade" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fs-6">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+        <div id="errorToast" class="toast align-items-center text-bg-danger border-0 shadow-lg fade" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fs-6">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal xác nhận -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header bg-secondary text-white">
+                <h5 class="modal-title"><i class="fas fa-question-circle me-2"></i> Xác nhận</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" class="fs-5 mb-0 text-dark"></p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Không</button>
+                <button type="button" class="btn btn-secondary text-white" id="confirmYesBtn">Có</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/usages.js"></script>
+}

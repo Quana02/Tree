@@ -1,0 +1,82 @@
+@page
+@model Tree.Pages.Admin.IndexModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Dashboard";
+}
+<link rel="stylesheet" href="~/css/dashboard.css" />
+
+<h2 class="mb-4 text-success fw-bold"><i class="fas fa-chart-pie me-2"></i> Tổng quan hệ thống</h2>
+
+<!-- Thống kê tổng quan -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card summary-card text-center py-4">
+            <div class="summary-icon bg-success text-white mb-3"><i class="fas fa-seedling"></i></div>
+            <h6 class="text-muted">Tổng cây trồng</h6>
+            <h3 class="fw-bold text-success">@Model.TotalPlants</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card summary-card text-center py-4">
+            <div class="summary-icon bg-info text-white mb-3"><i class="fas fa-layer-group"></i></div>
+            <h6 class="text-muted">Tổng loại cây</h6>
+            <h3 class="fw-bold text-info">@Model.TotalCategories</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card summary-card text-center py-4">
+            <div class="summary-icon bg-warning text-white mb-3"><i class="fas fa-users"></i></div>
+            <h6 class="text-muted">Tổng người dùng</h6>
+            <h3 class="fw-bold text-warning">@Model.TotalUsers</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Biểu đồ -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm chart-card p-3">
+            <h5 class="card-title text-success"><i class="fas fa-chart-bar me-2"></i> Cây theo loại</h5>
+            <canvas id="categoryChart" height="150"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm chart-card p-3">
+            <h5 class="card-title text-info"><i class="fas fa-chart-line me-2"></i> Cây thêm 6 tháng gần nhất</h5>
+            <canvas id="recentPlantsChart" height="150"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm chart-card p-3">
+            <h5 class="card-title text-primary"><i class="fas fa-user-plus me-2"></i> Người dùng mới theo tháng</h5>
+            <canvas id="newUsersChart" height="150"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm chart-card p-3">
+            <h5 class="card-title text-warning"><i class="fas fa-star me-2"></i> Đánh giá trung bình theo loại cây</h5>
+            <canvas id="ratingChart" height="150"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Dữ liệu JS từ Model -->
+<script>
+    window.categoryLabels = @Html.Raw(Json.Serialize(Model.CategoryNames));
+    window.categoryCounts = @Html.Raw(Json.Serialize(Model.PlantCountsByCategory));
+    window.recentMonthsLabels = @Html.Raw(Json.Serialize(Model.RecentMonthsLabels));
+    window.recentMonthsCounts = @Html.Raw(Json.Serialize(Model.RecentMonthsCounts));
+    window.newUsersLabels = @Html.Raw(Json.Serialize(Model.NewUserMonths));
+    window.newUsersCounts = @Html.Raw(Json.Serialize(Model.NewUsersPerMonth));
+    window.avgRatingsLabels = @Html.Raw(Json.Serialize(Model.CategoryNames));
+    window.avgRatings = @Html.Raw(Json.Serialize(Model.AvgRatingsPerCategory));
+</script>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/dashboard.js"></script>
+}

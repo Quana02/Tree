@@ -1,0 +1,74 @@
+﻿@page
+@model Tree.Pages.PrivacyModel
+@{
+    ViewData["Title"] = "Privacy Policy";
+    Layout = "_Layout"; // Dùng layout chung của bạn
+}
+
+<section class="privacy-hero bg-success text-white py-5 mb-4">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold">@ViewData["Title"]</h1>
+        <p class="lead mb-0">Your privacy is important to us. Learn how we collect, use, and protect your information.</p>
+    </div>
+</section>
+
+<section class="privacy-content container mb-5">
+    <div class="row g-5">
+        <div class="col-lg-8 mx-auto">
+            <article class="mb-4">
+                <h2 class="h4 fw-bold text-success mb-3">1. Information We Collect</h2>
+                <p>We may collect personal information such as your name, email address, and usage data when you interact with our website. This information helps us provide a better user experience.</p>
+            </article>
+
+            <article class="mb-4">
+                <h2 class="h4 fw-bold text-success mb-3">2. How We Use Your Information</h2>
+                <ul>
+                    <li>To provide and improve our services.</li>
+                    <li>To personalize your experience.</li>
+                    <li>To send important updates and notifications.</li>
+                </ul>
+            </article>
+
+            <article class="mb-4">
+                <h2 class="h4 fw-bold text-success mb-3">3. Cookies and Tracking</h2>
+                <p>We use cookies and similar technologies to track user activity on our website, enhance functionality, and analyze traffic patterns.</p>
+            </article>
+
+            <article class="mb-4">
+                <h2 class="h4 fw-bold text-success mb-3">4. Data Sharing & Security</h2>
+                <p>We do not sell your personal information. We implement security measures to protect your data, but please understand no online transmission can be 100% secure.</p>
+            </article>
+
+            <article class="mb-4">
+                <h2 class="h4 fw-bold text-success mb-3">5. Your Rights</h2>
+                <p>You may request access to your personal data, correction of inaccuracies, or deletion of your information. Contact us via our <a asp-page="/Contact" class="text-success text-decoration-underline">Contact Page</a>.</p>
+            </article>
+
+            <article class="mb-4">
+                <h2 class="h4 fw-bold text-success mb-3">6. Updates to This Policy</h2>
+                <p>We may update this Privacy Policy periodically. Check this page for the latest version.</p>
+            </article>
+
+            <div class="text-center mt-5">
+                <a asp-page="/Index" class="btn btn-success btn-lg rounded-pill shadow-sm">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .privacy-hero {
+        background: linear-gradient(135deg, #28a745, #218838);
+    }
+    .privacy-content h2::before {
+        content: "🌿";
+        margin-right: 8px;
+    }
+    .privacy-content ul {
+        list-style-type: disc;
+        margin-left: 20px;
+    }
+    .privacy-content p {
+        line-height: 1.7;
+    }
+</style>

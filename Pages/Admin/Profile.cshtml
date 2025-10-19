@@ -1,0 +1,89 @@
+@page
+@model Tree.Pages.Admin.ProfileModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+<link rel="stylesheet" href="~/css/profile.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+    Layout = "_AdminLayout";
+
+    var name = (HttpContextAccessor.HttpContext?.Session?.GetString("UserName") ?? "Admin");
+    var email = HttpContextAccessor.HttpContext?.Session.GetString("UserEmail") ?? User.FindFirst("email")?.Value;
+    var role = HttpContextAccessor.HttpContext?.Session.GetString("UserRole") ?? User.FindFirst("role")?.Value;
+    var createdAt = HttpContextAccessor.HttpContext?.Session.GetString("CreatedAt") ?? "Không xác định";
+}
+
+<h2 class="mb-4"><i class="fas fa-user-circle me-2 text-primary"></i>Thông tin tài khoản</h2>
+
+<div class="card profile-card mb-4">
+    <div class="d-flex align-items-center mb-3">
+        <img src="https://ui-avatars.com/api/?name=@name&background=6c757d&color=fff&size=64"
+            class="rounded-circle me-3" alt="Avatar" />
+        <div>
+            <h5 class="mb-0">@name</h5>
+            <small class="text-muted">@email</small>
+        </div>
+    </div>
+    <hr />
+    <p><strong>Họ tên:</strong> @name
+        <button class="btn btn-sm btn-outline-primary ms-2" type="button" onclick="toggleEditName()">
+            <i class="fas fa-edit"></i> Chỉnh sửa
+        </button>
+    </p>
+
+    <div id="editNameForm" style="display: none;" class="mt-2">
+        <form method="post" asp-page-handler="EditName" class="d-flex align-items-center gap-2">
+            <input type="text" name="NewName" class="form-control form-control-sm w-auto" placeholder="Nhập tên mới" />
+            <button type="submit" class="btn btn-sm btn-success">
+                <i class="fas fa-check"></i> Lưu
+            </button>
+        </form>
+    </div>
+
+    <p><strong>Email:</strong> @email</p>
+    <p><strong>Vai trò:</strong> @role</p>
+    <p><strong>Ngày tạo:</strong> @createdAt</p>
+</div>
+
+<h4 class="mb-3"><i class="fas fa-lock me-2 text-danger"></i>Đổi mật khẩu</h4>
+
+<button class="btn btn-outline-danger mb-3" type="button" onclick="togglePasswordForm()">
+    Đổi mật khẩu
+</button>
+
+<div id="changePasswordForm" style="display: none;" class="mt-3">
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label">Mật khẩu hiện tại</label>
+            <input type="password" asp-for="ChangePasswordModel.CurrentPassword" class="form-control" />
+            <span asp-validation-for="ChangePasswordModel.CurrentPassword" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Mật khẩu mới</label>
+            <input type="password" asp-for="ChangePasswordModel.NewPassword" class="form-control" />
+            <span asp-validation-for="ChangePasswordModel.NewPassword" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Xác nhận mật khẩu mới</label>
+            <input type="password" asp-for="ChangePasswordModel.ConfirmPassword" class="form-control" />
+            <span asp-validation-for="ChangePasswordModel.ConfirmPassword" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-success">Xác nhận</button>
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-info mt-3">@Model.Message</div>
+        }
+    </form>
+</div>
+<script>
+    function toggleEditName() {
+        const form = document.getElementById("editNameForm");
+        form.style.display = form.style.display === "none" ? "flex" : "none";
+    }
+    function togglePasswordForm() {
+        const form = document.getElementById("changePasswordForm");
+        form.style.display = form.style.display === "none" ? "block" : "none";
+    }
+</script>

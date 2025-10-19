@@ -1,0 +1,173 @@
+@inject IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link rel="stylesheet" href="~/css/admin.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/search.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+    <header class="admin-header bg-light text-dark d-flex justify-content-between align-items-center px-4">
+        <div class="d-flex align-items-center">
+            <button id="sidebarToggle" class="icon-btn" title="Menu" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a href="/Admin/Index" class="text-decoration-none text-dark ms-3 h4 mb-0 d-inline-flex align-items-center">
+                <i class="fas fa-tree me-2" style="color:#fdf6e3;"></i> Admin Dashboard
+            </a>
+        </div>
+        <!-- Chính giữa: thanh tìm kiếm -->
+        <form class="admin-search-bar" method="get" asp-page="/Admin/Search" role="search">
+            <div class="admin-search-wrapper">
+                <input type="search" name="q" class="admin-search-input" placeholder="Tìm kiếm..."
+                    aria-label="Search" />
+                <button type="submit" class="admin-search-btn" title="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <div id="searchResults" class="search-dropdown">
+                <ul class="list-group list-group-flush" id="searchResultsContent"></ul>
+            </div>
+        </form>
+        <div class="dropdown">
+            <a class="d-flex align-items-center text-dark text-decoration-none dropdown-toggle" href="#" role="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+                <img src="https://ui-avatars.com/api/?name=@(HttpContextAccessor.HttpContext?.Session.GetString("UserName") ?? "Admin")&background=6c757d&color=fff&size=32"
+                    class="rounded-circle me-2" alt="Avatar" />
+                <span>@(HttpContextAccessor.HttpContext?.Session.GetString("UserName") ?? "Admin")</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/Admin/Profile">Thông tin tài khoản</a></li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li><a class="dropdown-item text-danger" href="/Authentication/Logout">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="d-flex" id="admin-wrapper">
+        <!-- Sidebar -->
+        <nav class="bg-white text-dark p-3 shadow-sm border-end rounded-end" id="admin-sidebar">
+            <h4 class="mb-4"><i class="fas fa-tools me-2"></i> Admin Panel</h4>
+            <ul class="nav flex-column">
+                <!-- Cây trồng -->
+                <li class="nav-item">
+                    <a class="nav-link text-dark fw-bold" href="/Admin/PlantManager">
+                        <i class="fas fa-seedling me-2 text-success"></i> Quản lý cây trồng
+                    </a>
+                </li>
+
+                <!-- Điều kiện trồng -->
+                <li class="nav-item mt-3">
+                    <a class="nav-link text-dark fw-bold" data-bs-toggle="collapse" href="#conditionsMenu"
+                        role="button">
+                        <i class="fas fa-leaf me-2 text-success"></i> Điều kiện trồng
+                    </a>
+                    <div class="collapse" id="conditionsMenu">
+                        <ul class="nav flex-column ms-3">
+                            <li><a class="nav-link text-dark" href="/Admin/Plants/Category"><i
+                                        class="fas fa-layer-group me-2 text-success"></i> Loại cây</a></li>
+                            <li><a class="nav-link text-dark" href="/Admin/Plants/Growth"><i
+                                        class="fas fa-chart-line me-2 text-info"></i> Đặc tính sinh trưởng</a></li>
+                            <li><a class="nav-link text-dark" href="/Admin/Plants/Usages"><i
+                                        class="fas fa-flask me-2 text-secondary"></i> Công dụng</a></li>
+                            <li><a class="nav-link text-dark" href="/Admin/Nature/Seasons"><i
+                                        class="fas fa-calendar-alt me-2 text-primary"></i> Mùa vụ</a></li>
+                            <li><a class="nav-link text-dark" href="/Admin/Nature/Soils"><i
+                                        class="fas fa-mountain me-2 text-warning"></i> Đất</a></li>
+                            <li><a class="nav-link text-dark" href="/Admin/Nature/Climates"><i
+                                        class="fas fa-cloud-sun me-2 text-info"></i> Khí hậu</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Phân bón -->
+                <li class="nav-item mt-3">
+                    <a class="nav-link text-dark fw-bold" href="/Admin/Fertilize/Fertilizers">
+                        <i class="fas fa-prescription-bottle me-2 text-danger"></i> Phân bón
+                    </a>
+                </li>
+
+                <!-- Sâu bệnh -->
+                <li class="nav-item mt-3">
+                    <a class="nav-link text-dark fw-bold" data-bs-toggle="collapse" href="#pestsMenu" role="button">
+                        <i class="fas fa-bug me-2 text-danger"></i> Sâu bệnh
+                    </a>
+                    <div class="collapse" id="pestsMenu">
+                        <ul class="nav flex-column ms-3">
+                            <!-- Sâu hại -->
+                            <li>
+                                <a class="nav-link text-dark" href="/Admin/PestDiseases/Pests">
+                                    <i class="fas fa-spider me-2 text-orange"></i> Sâu hại
+                                </a>
+                            </li>
+                            <!-- Bệnh hại -->
+                            <li>
+                                <a class="nav-link text-dark" href="/Admin/PestDiseases/Diseases">
+                                    <i class="fas fa-virus me-2 text-purple"></i> Bệnh hại
+                                </a>
+                            </li>
+                            <!-- Giải pháp -->
+                            <li>
+                                <a class="nav-link text-dark" href="/Admin/PestDiseases/Treatments">
+                                    <i class="fas fa-lightbulb me-2 text-primary"></i> Giải pháp
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Báo cáo -->
+                <li class="nav-item mt-3">
+                    <a class="nav-link text-dark fw-bold" data-bs-toggle="collapse" href="#reportMenu" role="button">
+                        <i class="fas fa-chart-pie me-2 text-warning"></i> Báo cáo
+                    </a>
+                    <div class="collapse" id="reportMenu">
+                        <ul class="nav flex-column ms-3">
+                            <li>
+                                <a class="nav-link text-dark" href="/Admin/Report/Overview">
+                                    <i class="fas fa-chart-line me-2 text-info"></i> Tổng quan
+                                </a>
+                            </li>
+                            <li>
+                                <a class="nav-link text-dark" href="/Admin/Report/Plants">
+                                    <i class="fas fa-seedling me-2 text-success"></i> Cây trồng
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+            </ul>
+        </nav>
+
+        <!-- Main content -->
+        <main class="flex-grow-1 p-4" id="admin-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById("admin-sidebar");
+        const wrapper = document.getElementById("admin-wrapper");
+
+        document.getElementById("sidebarToggle").addEventListener("click", function () {
+            sidebar.classList.toggle("collapsed");
+            wrapper.classList.toggle("sidebar-open");
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <RestoreSuccess Condition=" '$(RestoreSuccess)' == '' ">True</RestoreSuccess>
+    <RestoreTool Condition=" '$(RestoreTool)' == '' ">NuGet</RestoreTool>
+    <ProjectAssetsFile Condition=" '$(ProjectAssetsFile)' == '' ">$(MSBuildThisFileDirectory)project.assets.json</ProjectAssetsFile>
+    <NuGetPackageRoot Condition=" '$(NuGetPackageRoot)' == '' ">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+    <NuGetPackageFolders Condition=" '$(NuGetPackageFolders)' == '' ">C:\Users\Hong Quan\.nuget\packages\;C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages</NuGetPackageFolders>
+    <NuGetProjectStyle Condition=" '$(NuGetProjectStyle)' == '' ">PackageReference</NuGetProjectStyle>
+    <NuGetToolVersion Condition=" '$(NuGetToolVersion)' == '' ">6.14.0</NuGetToolVersion>
+  </PropertyGroup>
+  <ItemGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <SourceRoot Include="C:\Users\Hong Quan\.nuget\packages\" />
+    <SourceRoot Include="C:\Program Files (x86)\Microsoft Visual Studio\Shared\NuGetPackages\" />
+  </ItemGroup>
+  <ImportGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <Import Project="$(NuGetPackageRoot)sixlabors.imagesharp\3.1.11\build\SixLabors.ImageSharp.props" Condition="Exists('$(NuGetPackageRoot)sixlabors.imagesharp\3.1.11\build\SixLabors.ImageSharp.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore\8.0.4\buildTransitive\net8.0\Microsoft.EntityFrameworkCore.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore\8.0.4\buildTransitive\net8.0\Microsoft.EntityFrameworkCore.props')" />
+    <Import Project="$(NuGetPackageRoot)microsoft.entityframeworkcore.design\8.0.4\build\net8.0\Microsoft.EntityFrameworkCore.Design.props" Condition="Exists('$(NuGetPackageRoot)microsoft.entityframeworkcore.design\8.0.4\build\net8.0\Microsoft.EntityFrameworkCore.Design.props')" />
+  </ImportGroup>
+  <PropertyGroup Condition=" '$(ExcludeRestorePackageImports)' != 'true' ">
+    <PkgMicrosoft_CodeAnalysis_Analyzers Condition=" '$(PkgMicrosoft_CodeAnalysis_Analyzers)' == '' ">C:\Users\Hong Quan\.nuget\packages\microsoft.codeanalysis.analyzers\3.3.3</PkgMicrosoft_CodeAnalysis_Analyzers>
+    <PkgMESCIUS_ActiveReports_SpreadBuilder Condition=" '$(PkgMESCIUS_ActiveReports_SpreadBuilder)' == '' ">C:\Users\Hong Quan\.nuget\packages\mescius.activereports.spreadbuilder\3.0.1</PkgMESCIUS_ActiveReports_SpreadBuilder>
+    <PkgMESCIUS_ActiveReports_Core_ReportItems_Chart Condition=" '$(PkgMESCIUS_ActiveReports_Core_ReportItems_Chart)' == '' ">C:\Users\Hong Quan\.nuget\packages\mescius.activereports.core.reportitems.chart\1.1.0</PkgMESCIUS_ActiveReports_Core_ReportItems_Chart>
+    <PkgMESCIUS_ActiveReports_Core_DataProviders Condition=" '$(PkgMESCIUS_ActiveReports_Core_DataProviders)' == '' ">C:\Users\Hong Quan\.nuget\packages\mescius.activereports.core.dataproviders\4.0.1</PkgMESCIUS_ActiveReports_Core_DataProviders>
+    <PkgMESCIUS_ActiveReports Condition=" '$(PkgMESCIUS_ActiveReports)' == '' ">C:\Users\Hong Quan\.nuget\packages\mescius.activereports\19.1.1</PkgMESCIUS_ActiveReports>
+    <PkgMESCIUS_ActiveReports_Export_Pdf Condition=" '$(PkgMESCIUS_ActiveReports_Export_Pdf)' == '' ">C:\Users\Hong Quan\.nuget\packages\mescius.activereports.export.pdf\19.1.1</PkgMESCIUS_ActiveReports_Export_Pdf>
+    <PkgMESCIUS_ActiveReports_Export_Excel Condition=" '$(PkgMESCIUS_ActiveReports_Export_Excel)' == '' ">C:\Users\Hong Quan\.nuget\packages\mescius.activereports.export.excel\19.1.1</PkgMESCIUS_ActiveReports_Export_Excel>
+  </PropertyGroup>
+</Project>
